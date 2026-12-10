@@ -18,7 +18,7 @@ mainbox {
 }
 
 imagebox {
-    background-image: url("~/Downloads/wallpaperflare.com_wallpaper(5).jpg", height);
+    background-image: url("~/.config/rofi/b-098(1).jpg", height);
     width: 258px;
     expand: false;
     border: 0px 2px 0px 0px solid;
