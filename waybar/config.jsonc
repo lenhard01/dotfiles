@@ -1,0 +1,153 @@
+{
+  // "layer": "bottom",
+  // "position": "bottom",
+  "margin-top": 10,
+  "margin-bottom": 0,
+  "margin-left": 10,
+  "margin-right": 10,
+  // "width": 1280,
+  "height": 34,
+  "modules-left": [
+    "custom/spacer",
+    "custom/power",
+    "custom/spacer",
+    "custom/weather",
+    "bluetooth",
+    "custom/spacer",
+    "custom/media",
+    "tray",
+  ],
+  "modules-center": ["hyprland/workspaces"],
+  "modules-right": [
+    "custom/spacer",
+    "network",
+    "pulseaudio",
+    "battery",
+    "custom/spacer",
+    "clock",
+  ],
+  "hyprland/window": {
+    "max-length": 50,
+    "tooltip": false,
+  },
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "tooltip": false,
+    "persistent-workspaces": {
+      "*": 5,
+    },
+    "format-icons": {
+      "1": "\uf121", // code/terminal
+      "2": "󰈹", // browser
+      "3": "󰙯", // misc/chat
+      "4": "󰉋", // files
+      "5": "󰝚", // music/media
+      "default": "",
+      // "active": "",
+      // "urgent": "",
+    },
+  },
+  "network": {
+    "format-wifi": "󰤢",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰤠 No Network",
+    "format-alt": "{ifname}: {ipaddr}/{cidr}",
+    "tooltip-format": "{ifname} via {gwaddr} 󰊗",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%) \nIP: {ipaddr}\nFrequency: {frequency}MHz",
+    "tooltip-format-ethernet": "{ifname} \nIP: {ipaddr}/{cidr}\nSpeed: {bandwidthUpBits} ↑ {bandwidthDownBits} ↓",
+    "tooltip-format-disconnected": "Disconnected",
+    "on-click-right": "$HOME/.config/waybar/scripts/rofi-wifi-menu.sh",
+  },
+  "bluetooth": {
+    "format": "󰂯",
+    "format-disabled": "󰂲",
+    "format-off": "󰂲",
+    "format-connected": " {device_alias}",
+    "tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} connected",
+    "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+    "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%",
+    "on-click": "$HOME/.config/waybar/scripts/bluetooth-toggle.sh",
+    "on-click-right": "$HOME/.config/waybar/scripts/rofi-bluetooth-menu.sh",
+  },
+  "pulseaudio": {
+    "format": "{icon}",
+    "format-muted": "󰝟",
+    "format-source": "",
+    "format-source-muted": "",
+    "tooltip": true,
+    "tooltip-format": "{volume}%",
+    "format-icons": {
+      "default": ["󰕿", "󰖀", "󰕾"],
+    },
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+  },
+  "battery": {
+    "states": {
+      "good": 95,
+      "warning": 30,
+      "critical": 15,
+    },
+    "format": "{icon} {capacity}%",
+    "format-icons": ["", "", "", "", ""],
+  },
+  "clock": {
+    "timezone": "Asia/Manila",
+    "format": "{:%I:%M %p}",
+    "format-alt": "{:%A, %B %d, %Y}",
+    "tooltip": false,
+  },
+  "custom/media": {
+    "format": "{icon} {text}",
+    "return-type": "json",
+    "max-length": 30,
+    "format-icons": {
+      "Playing": "  ",
+      "Paused": "  ",
+    },
+    "tooltip": true,
+    "tooltip-format": "{text}",
+    "escape": true,
+    "exec": "$HOME/.config/waybar/scripts/media.sh",
+    "on-click": "playerctl --player=spotify play-pause",
+    "on-scroll-up": "playerctl --player=spotify next",
+    "on-scroll-down": "playerctl --player=spotify previous",
+  },
+  "custom/power": {
+    "format": "󰣇 ",
+    "tooltip": false,
+    "menu": "on-click",
+    "menu-file": "$HOME/.config/waybar/scripts/power_menu.xml", // Menu file in resources folder
+    "menu-actions": {
+      "lock": "hyprlock",
+      "hibernate": "systemctl hibernate",
+      "reboot": "systemctl reboot",
+      "shutdown": "systemctl poweroff",
+      "logout": "hyprctl dispatch exit",
+    },
+  },
+  "custom/weather": {
+    "format": "{}",
+    "tooltip": true,
+    "interval": 1800,
+    "exec": "$HOME/.config/waybar/scripts/weather/weather-stats",
+    "return-type": "json",
+  },
+  "custom/cava": {
+    "exec": "$HOME/.config/waybar/scripts/waybarCava.sh",
+    "format": "{}",
+    "on-click": "ghostty -e cava",
+  },
+  "tray": {
+    "spacing": 10,
+  },
+  "custom/separator": {
+    "format": "│",
+    "tooltip": false,
+  },
+  "custom/spacer": {
+    "format": " ",
+    "tooltip": false,
+  },
+}

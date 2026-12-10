@@ -1,0 +1,1 @@
+-- top of ftplugin/c.lua

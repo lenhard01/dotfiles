@@ -1,0 +1,81 @@
+* {
+    background-color: #1E1C1F;
+}
+
+window {
+    background-color: #1E1C1F;
+    border-radius: 12px;
+    border: 2px solid;
+    border-color: #D0B999;
+    padding: 0 12px 0 0;
+    width: 720px;  /* Adjust total width as needed */
+}
+
+mainbox {
+    background-color: #1E1C1F;
+    orientation: horizontal;
+    children: [imagebox, vertbox];
+}
+
+imagebox {
+    background-image: url("~/Downloads/wallpaperflare.com_wallpaper(5).jpg", height);
+    width: 258px;
+    expand: false;
+    border: 0px 2px 0px 0px solid;
+    border-color: #D0B999;
+    margin: 0px 4px 0px 0px;
+}
+
+vertbox {
+    orientation: vertical;
+    children: [inputbar, listview];
+    expand: true;
+    background-color: #1E1C1F;
+}
+
+inputbar {
+    background-color: #1E1C1F;
+    text-color: #D0B999;
+    padding: 8px;
+}
+
+listview {
+    background-color: #1E1C1F;
+}
+
+element {
+    background-color: #1E1C1F;
+    text-color: #D0B999;
+}
+
+element selected {
+    background-color: #1E1C1F;
+    text-color: #D0B999;
+}
+
+element-text {
+    background-color: inherit;
+    text-color: #EEEEEC;
+    margin: 2px;
+}
+
+element-text selected {
+    text-color: #1E1C1F;
+    background-color: #D0B999;
+    border-radius: 12px;
+}
+
+entry {
+    background-color: inherit;
+    text-color: #EEEEEC;
+}
+
+prompt {
+    text-color: #EEEEEC;
+    background-color: inherit;
+}
+
+textbox {
+    text-color: #EEEEEC;
+    background-color: inherit;
+}

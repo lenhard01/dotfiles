@@ -1,0 +1,41 @@
+# Neovim swap files
+*.swp
+*.swo
+nvim-pack-lock.json
+
+# Node.js
+node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+env/
+venv/
+
+# Compiled object files, binaries, libraries (C/C++)
+*.o
+*.out
+*.so
+*.exe
+
+# Rust binary files
+/target/
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.old
+
+# Environment files
+.env
+.env.local
+
+# Node.js
+package-lock.json
+
+# Python
+Pipfile.lock

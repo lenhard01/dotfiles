@@ -1,0 +1,78 @@
+# Root .editorconfig file
+root = true
+
+# Global settings (fallback for all files)
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+# Python-specific settings
+[*.py]
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+# specific settings for lua files
+[*.lua]
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+# JavaScript-specific settings
+[*.js]
+indent_style = space
+indent_size = 2
+tab_width = 2
+
+# Specific settings for Markdown (if applicable)
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = 80
+
+# Java-specific settings
+[*.java]
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+# C-specific settings
+[*.c]
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+[*.json]
+indent_style = space
+indent_size = 2
+tab_width = 2
+
+[*.css]
+indent_style = space
+indent_size = 2
+tab_width = 2
+
+[*.sh]
+indent_style = space
+indent_size = 2
+tab_width = 2
+end_of_line = lf
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = 80
+
+[*.conf]
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.norg]
+indent_style = space
+indent_size = 3
+trim_trailing_whitespace = true
+insert_final_newline = true

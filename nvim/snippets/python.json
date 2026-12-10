@@ -1,0 +1,37 @@
+{
+  "Main guard": {
+    "prefix": "def main",
+    "body": [
+      "def main() -> None:",
+      "\tpass",
+      "",
+      "",
+      "if __name__ == \"__main__\":",
+      "\tmain()"
+    ]
+  },
+  "__init__": {
+    "prefix": "__init__",
+    "body": ["def __init__(self, $1) -> None:", "\tpass"]
+  },
+  "__add__": {
+    "prefix": "__add__",
+    "body": ["def __add__(self, other: $1) -> $2:", "\tpass"]
+  },
+  "__str__": {
+    "prefix": "__str__",
+    "body": ["def __str__(self) -> str:", "\t$0"]
+  },
+  "__eq__": {
+    "prefix": "__eq__",
+    "body": ["def __eq__(self, other: $1) -> bool:", "\tpass"]
+  },
+  "__lt__": {
+    "prefix": "__lt__",
+    "body": ["def __lt__(self, other: $1) -> bool:", "\tpass"]
+  },
+  "__gt__": {
+    "prefix": "__gt__",
+    "body": ["def __gt__(self, other: $1) -> bool:", "\tpass"]
+  }
+}

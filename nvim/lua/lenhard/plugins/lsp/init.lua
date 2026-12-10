@@ -1,0 +1,8 @@
+require("lenhard.plugins.lsp.c")
+require("lenhard.plugins.lsp.go")
+require("lenhard.plugins.lsp.java")
+require("lenhard.plugins.lsp.lua")
+require("lenhard.plugins.lsp.python")
+require("lenhard.plugins.lsp.rust")
+require("lenhard.plugins.lsp.typescript")
+require("lenhard.plugins.lsp.zig")

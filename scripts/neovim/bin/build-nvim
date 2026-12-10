@@ -1,0 +1,240 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$HOME/neovim"
+PREFIX="$HOME/.local"
+
+# Keep global cache but don't touch it unless explicitly asked
+ZIG_GLOBAL="${XDG_CACHE_HOME:-$HOME/.cache}/zig"
+
+STATE_FILE="$HOME/.local/state/nvim-build-ref"
+STATE_DIR="$(dirname "$STATE_FILE")"
+
+LOCK_FILE="/tmp/nvim-build.lock"
+PREFIX_TAG="neovim..."
+BIN="$PREFIX/bin/nvim"
+
+mkdir -p "$PREFIX/bin" "$STATE_DIR"
+
+RED="\033[31m"
+GREEN="\033[32m"
+YELLOW="\033[33m"
+BLUE="\033[34m"
+GRAY="\033[90m"
+RESET="\033[0m"
+
+FORCE=0
+CLEAN=0
+CHANGES=0
+
+usage() {
+    echo "Usage: $(basename "$0") [--force] [--clean]" >&2
+    echo "       $(basename "$0") --changes" >&2
+    exit 1
+}
+
+parse_args() {
+    for arg in "$@"; do
+        case "$arg" in
+            --force) FORCE=1 ;;
+            --clean) CLEAN=1 ;;
+            --changes) CHANGES=1 ;;
+            --help|-h) usage ;;
+            *) echo "unknown arg: $arg" >&2; exit 1 ;;
+        esac
+    done
+}
+
+log() {
+    local level="$1"
+    shift
+    local msg="$*"
+    local color="$RESET"
+
+    case "$level" in
+        info) color="$BLUE" ;;
+        ok)   color="$GREEN" ;;
+        warn) color="$YELLOW" ;;
+        err)  color="$RED" ;;
+        *)    color="$GRAY" ;;
+    esac
+
+    echo -e "${GRAY}[${PREFIX_TAG}]${RESET} ${color}${msg}${RESET}" >&2
+}
+
+check_deps() {
+    local missing=()
+    for cmd in git zig; do
+        command -v "$cmd" &>/dev/null || missing+=("$cmd")
+    done
+
+    if [[ ${#missing[@]} -gt 0 ]]; then
+        log err "missing dependencies: ${missing[*]}"
+        exit 1
+    fi
+}
+
+acquire_lock() {
+    exec 9>"$LOCK_FILE"
+    if ! flock -n 9; then
+        log err "another instance is running"
+        exit 1
+    fi
+}
+
+ensure_repo() {
+    if [[ ! -d "$ROOT/.git" ]]; then
+        log info "cloning..."
+        git clone https://github.com/neovim/neovim "$ROOT"
+    fi
+}
+
+get_ref() {
+    [[ -f "$STATE_FILE" ]] && cat "$STATE_FILE" || echo ""
+}
+
+atomic_write_state() {
+    local tmp
+    tmp="$(mktemp)"
+    printf '%s' "$1" > "$tmp"
+    mv "$tmp" "$STATE_FILE"
+}
+
+sync_repo() {
+    cd "$ROOT"
+
+    log info "fetching..."
+    git fetch origin || {
+        log err "failed to fetch — are you online?"
+        exit 1
+    }
+
+    local remote_ref
+    if git show-ref --verify --quiet refs/remotes/origin/main; then
+        remote_ref="refs/remotes/origin/main"
+    elif git show-ref --verify --quiet refs/remotes/origin/master; then
+        remote_ref="refs/remotes/origin/master"
+    else
+        remote_ref="$(git for-each-ref --format='%(refname)' refs/remotes/origin | head -n 1)"
+    fi
+
+    local commit
+    commit="$(git rev-parse "$remote_ref" 2>/dev/null || true)"
+
+    if [[ -z "$commit" ]]; then
+        log err "failed to resolve remote commit"
+        exit 1
+    fi
+
+    log info "resolved ${remote_ref} → ${commit:0:7}"
+
+    git reset --hard "$commit" >/dev/null 2>&1
+    git clean -fd >/dev/null 2>&1
+
+    echo "$commit"
+}
+
+show_changes() {
+    local old="$1"
+    local new="$2"
+
+    [[ -z "$old" || "$old" == "$new" ]] && return
+
+    log info "changes:"
+    while read -r line; do
+        echo "  * $line" >&2
+    done < <(git -C "$ROOT" log --oneline "$old..$new")
+}
+
+build() {
+    cd "$ROOT"
+
+    if [[ $CLEAN -eq 1 ]]; then
+        log warn "manual clean (local only)"
+
+        # wipe ONLY local build state
+        rm -rf "$ROOT/.zig-cache" "$ROOT/zig-out"
+
+        # optional: uncomment ONLY if you want a true cold build
+        # rm -rf "$ZIG_GLOBAL"
+    fi
+
+    log info "building..."
+    zig build install \
+        -Doptimize=ReleaseFast \
+        -Dunibilium=true \
+        -Dluajit=true \
+        -Dcpu=native \
+        -fsys=utf8proc \
+        -fsys=tree-sitter \
+        -Dinstall-path="$PREFIX" \
+        --prefix "$PREFIX"
+}
+
+main() {
+    parse_args "$@"
+    [[ $CHANGES -eq 1 ]] && { check_deps; ensure_repo; show_pending; }
+    check_deps
+    acquire_lock
+    ensure_repo
+
+    NEW_REF="$(sync_repo)"
+    OLD_REF="$(get_ref)"
+
+    SHOULD_BUILD=1
+
+    if [[ -z "$OLD_REF" ]]; then
+        log warn "first install"
+    elif [[ "$OLD_REF" == "$NEW_REF" ]]; then
+        if [[ $FORCE -eq 1 ]]; then
+            log warn "forced rebuild"
+        elif [[ -x "$BIN" ]]; then
+            log ok "up to date (${NEW_REF:0:7})"
+            SHOULD_BUILD=0
+        else
+            log warn "binary missing — rebuilding"
+        fi
+    else
+        log warn "update: ${OLD_REF:0:7} -> ${NEW_REF:0:7}"
+        show_changes "$OLD_REF" "$NEW_REF"
+    fi
+
+    if [[ $SHOULD_BUILD -eq 1 ]]; then
+        BUILD_START=$SECONDS
+        build
+        atomic_write_state "$NEW_REF"
+        log ok "done (${NEW_REF:0:7}) in $(( SECONDS - BUILD_START ))s"
+    fi
+}
+
+show_pending() {
+    cd "$ROOT"
+    local saved_ref
+    saved_ref="$(get_ref)"
+    if [[ -z "$saved_ref" ]]; then
+        log warn "no previous build — nothing to compare"
+        exit 0
+    fi
+    log info "fetching..."
+    git fetch origin &>/dev/null || {
+        log err "failed to fetch — are you online?"
+        exit 1
+    }
+    local remote_ref
+    if git show-ref --verify --quiet refs/remotes/origin/main; then
+        remote_ref="refs/remotes/origin/main"
+    else
+        remote_ref="refs/remotes/origin/master"
+    fi
+    local remote_commit
+    remote_commit="$(git rev-parse "$remote_ref")"
+    if [[ "$saved_ref" == "$remote_commit" ]]; then
+        log ok "already up to date (${saved_ref:0:7})"
+        exit 0
+    fi
+    log info "pending: ${saved_ref:0:7} → ${remote_commit:0:7}"
+    git log --oneline "$saved_ref..$remote_commit"
+    exit 0
+}
+
+main "$@"

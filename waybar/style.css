@@ -1,0 +1,134 @@
+* {
+  /* font-family: JetbrainsMono Nerd Font Propo; */
+  font-family: Maple Mono NF;
+  min-height: 0;
+  font-size: 0.9rem;
+}
+
+.modules-left,
+.modules-right,
+.modules-center {
+  /* background-color: rgba(0, 0, 0, 0.6); */
+  /* background-color: #1e1c1f; */
+  /* border-radius: 0.8rem; */
+  /* border: 2px solid #d0b999; */
+}
+
+window#waybar {
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 0.4rem;
+  /* background-color: transparent; */
+}
+#workspaces button:hover {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+
+#workspaces button.active {
+  /* color: #ff5555; */
+  color: #99d1db;
+  /* color: #e78284; */
+}
+
+#workspaces button.urgent {
+  color: #e78284;
+}
+
+#custom-media.playing {
+  color: #1db954;
+}
+
+#custom-media.paused {
+  color: inherit;
+}
+
+#network {
+}
+
+#network.disconnected {
+  color: #e78284;
+}
+
+#bluetooth.on {
+  color: #99d1db;
+}
+
+#bluetooth.connected {
+  color: #99d1db;
+}
+
+#bluetooth.off {
+  color: #e78284;
+}
+
+#bluetooth.disconnected {
+  color: #ff5555;
+}
+
+#clock,
+#custom-media,
+#tray,
+#pulseaudio,
+#network {
+  padding-right: 0.8rem;
+}
+
+#pulseaudio {
+}
+
+#battery.charging {
+  color: #a6d189;
+}
+
+#battery.warning:not(.charging) {
+  color: #e5c890;
+}
+
+#battery.critical:not(.charging) {
+  color: #ff5555;
+}
+window#waybar.Spotify #window {
+  color: transparent;
+}
+
+#custom-weather {
+  color: inherit;
+  padding-right: 0.8rem;
+}
+#custom-weather.clear {
+  color: #e5c890; /* Sunny yellow */
+}
+
+#custom-weather.cloud {
+  color: #99d1db; /* Light blue */
+}
+
+#custom-weather.rain {
+  color: #8caaee; /* Blue */
+}
+
+#custom-weather.snow {
+  color: #c6d0f5; /* White-ish */
+}
+
+#custom-weather.thunder {
+  color: #ca9ee6; /* Purple */
+}
+
+#custom-weather.fog {
+  color: #b0b4bc; /* Gray */
+}
+
+#custom-weather.error {
+  color: #e78284;
+}
+
+#custom-power {
+  color: #1793d1;
+  /* color: #d0b999; */
+}
+
+#custom-separator {
+  color: #b0b4bc; /* Gray */
+}

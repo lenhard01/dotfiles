@@ -1,0 +1,16 @@
+[user]
+	name = Lenhard Hailar
+	email = 149786490+lenhard01@users.noreply.github.com
+[init]
+	defaultBranch = main
+[pull]
+	rebase = false
+[core]
+	excludesfile = /home/lenhard/.dotfiles/git/.gitignore_global
+[color]
+	ui = auto
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
