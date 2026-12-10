@@ -8,7 +8,7 @@ My Arch Linux + Hyprland setup, managed with GNU Stow.
 - **nvim** – Neovim nightly config
 - **ghostty** – terminal, using Maple Mono NF
 - **waybar** – status bar
-- **rofi** – launcher
+- **rofi** – launcher (theme is outdated and doesn't match the current setup)
 - **cava** – audio visualizer
 - **git** – `.gitconfig` and global gitignore
 - **home** – loose files that go straight in `~` (`.bashrc`, `.editorconfig`)
