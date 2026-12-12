@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+shopt -s inherit_errexit
 
 ROOT="$HOME/neovim"
 PREFIX="$HOME/.local"
@@ -128,8 +129,8 @@ sync_repo() {
 
     log info "resolved ${remote_ref} → ${commit:0:7}"
 
-    git reset --hard "$commit" >/dev/null 2>&1
-    git clean -fd >/dev/null 2>&1
+    git reset --hard "$commit" >/dev/null
+    git clean -fd >/dev/null
 
     echo "$commit"
 }
@@ -161,6 +162,7 @@ build() {
 
     log info "building..."
     zig build install \
+        --cache-poison=poisoned \
         -Doptimize=ReleaseFast \
         -Dunibilium=true \
         -Dluajit=true \
